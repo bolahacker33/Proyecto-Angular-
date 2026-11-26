@@ -1,0 +1,16 @@
+.logo {
+  font-weight: bold;
+  margin-right: 24px;
+}
+
+.espacio {
+  flex: 1 1 auto;
+}
+
+.activo {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+main {
+  padding: 16px;
+}
