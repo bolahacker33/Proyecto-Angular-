@@ -1,11 +1,11 @@
 <mat-toolbar color="primary">
-  <span class="logo">CineTown</span>
+  <span class="logo">🎬 Cine<span>Town</span></span>
   @if (auth.usuario(); as usuario) {
     @for (opcion of usuario.opcionesMenu(); track opcion.ruta) {
       <a mat-button [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.texto }}</a>
     }
     <span class="espacio"></span>
-    <span>{{ usuario.username }} ({{ usuario.rol }})</span>
+    <span class="sesion">{{ usuario.username }} · {{ usuario.rol }}</span>
     <button mat-button (click)="salir()">Salir</button>
   } @else {
     <span class="espacio"></span>
@@ -14,5 +14,5 @@
   }
 </mat-toolbar>
 <main>
-  <router-outlet />
+  <div class="contenedor"><router-outlet /></div>
 </main>

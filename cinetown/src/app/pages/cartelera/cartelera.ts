@@ -24,63 +24,71 @@ import { PeliculaService } from '../../services/pelicula.service';
     MatProgressBarModule,
   ],
   template: `
-    <h2>Cartelera</h2>
+    <header class="cabecera">
+      <h1>Cartelera</h1>
+      <p>Elige tu película y reserva tus entradas</p>
+    </header>
 
-    <form class="filtros" [formGroup]="form" (ngSubmit)="buscar()">
-      <mat-form-field appearance="outline">
-        <mat-label>Título</mat-label>
-        <input matInput formControlName="titulo" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Género</mat-label>
-        <input matInput formControlName="genero" />
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Clasificación</mat-label>
-        <mat-select formControlName="clasificacion">
-          <mat-option value="">Todas</mat-option>
-          <mat-option value="TP">TP</mat-option>
-          <mat-option value="MAYORES_12">Mayores 12</mat-option>
-          <mat-option value="MAYORES_16">Mayores 16</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Estado</mat-label>
-        <mat-select formControlName="cartelera">
-          <mat-option value="">Todas</mat-option>
-          <mat-option value="true">En cartelera</mat-option>
-          <mat-option value="false">Fuera de cartelera</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <button mat-flat-button type="submit">Buscar</button>
-      <button mat-button type="button" (click)="limpiar()">Limpiar</button>
-    </form>
+    <mat-card class="panel">
+      <form class="filtros" [formGroup]="form" (ngSubmit)="buscar()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Género</mat-label>
+          <input matInput formControlName="genero" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Clasificación</mat-label>
+          <mat-select formControlName="clasificacion">
+            <mat-option value="">Todas</mat-option>
+            <mat-option value="TP">Todos los públicos</mat-option>
+            <mat-option value="MAYORES_12">Mayores 12</mat-option>
+            <mat-option value="MAYORES_16">Mayores 16</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Estado</mat-label>
+          <mat-select formControlName="cartelera">
+            <mat-option value="">Todas</mat-option>
+            <mat-option value="true">En cartelera</mat-option>
+            <mat-option value="false">Fuera de cartelera</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button type="submit">Buscar</button>
+        <button mat-stroked-button type="button" (click)="limpiar()">Limpiar</button>
+      </form>
+    </mat-card>
 
     @if (cargando()) {
       <mat-progress-bar mode="indeterminate" />
     }
     @if (error()) {
-      <p class="error">{{ error() }}</p>
+      <p class="mensaje error">{{ error() }}</p>
     }
     @if (!cargando() && !error() && peliculas().length === 0) {
-      <p>No hay películas con esos filtros.</p>
+      <p class="mensaje">No hay películas con esos filtros.</p>
     }
 
     <div class="rejilla">
       @for (p of peliculas(); track p.id) {
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>{{ p.titulo }}</mat-card-title>
-            <mat-card-subtitle>
-              {{ p.anio }} · {{ p.duracion }} min · {{ etiqueta(p.clasificacion) }}
-            </mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <p>{{ p.sinopsis }}</p>
-            <p class="generos">{{ unicos(p.generos).join(' · ') }}</p>
-            <p [class]="p.cartelera ? 'en-cartelera' : 'fuera'">
+        <mat-card class="pelicula">
+          <div class="cartel" [style.background]="fondo(p.id)">
+            <span class="inicial">{{ p.titulo.charAt(0) }}</span>
+            <span class="estado" [class.on]="p.cartelera">
               {{ p.cartelera ? 'En cartelera' : 'Fuera de cartelera' }}
-            </p>
+            </span>
+          </div>
+          <mat-card-content>
+            <h3>{{ p.titulo }}</h3>
+            <p class="datos">{{ p.anio }} · {{ p.duracion }} min · {{ etiqueta(p.clasificacion) }}</p>
+            <div class="generos">
+              @for (g of unicos(p.generos); track g) {
+                <span class="etiqueta">{{ g }}</span>
+              }
+            </div>
+            <p class="sinopsis">{{ p.sinopsis }}</p>
           </mat-card-content>
         </mat-card>
       }
@@ -95,6 +103,19 @@ import { PeliculaService } from '../../services/pelicula.service';
     />
   `,
   styles: `
+    .cabecera h1 {
+      margin: 0;
+      font-size: 34px;
+      color: #14162b;
+    }
+    .cabecera p {
+      margin: 4px 0 20px;
+      color: #666b8a;
+    }
+    .panel {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
     .filtros {
       display: flex;
       flex-wrap: wrap;
@@ -103,19 +124,73 @@ import { PeliculaService } from '../../services/pelicula.service';
     }
     .rejilla {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-      margin: 16px 0;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .pelicula {
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .pelicula:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(20, 22, 43, 0.18);
+    }
+    .cartel {
+      height: 130px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inicial {
+      font-size: 72px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .estado {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .estado.on {
+      background: #1b9e4b;
+    }
+    h3 {
+      margin: 14px 0 4px;
+      font-size: 19px;
+    }
+    .datos {
+      margin: 0 0 10px;
+      color: #666b8a;
+      font-size: 14px;
     }
     .generos {
-      font-style: italic;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
     }
-    .en-cartelera {
-      color: #1b6e2d;
-      font-weight: bold;
+    .etiqueta {
+      background: #e9ebf8;
+      color: #2b2f5e;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 12px;
     }
-    .fuera {
-      color: #666;
+    .sinopsis {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .mensaje {
+      text-align: center;
+      color: #666b8a;
     }
     .error {
       color: #b3261e;
@@ -161,12 +236,19 @@ export class Cartelera implements OnInit {
     this.cargar();
   }
 
+  /** Elimina géneros repetidos. */
   unicos(generos: string[]): string[] {
     return [...new Set(generos)];
   }
 
   etiqueta(clasificacion: string): string {
-    return clasificacion.replace('_', ' ');
+    return clasificacion === 'TP' ? 'TP' : clasificacion.replace('MAYORES_', '+');
+  }
+
+  /** Degradado de color propio para cada película, calculado a partir de su id. */
+  fondo(id: number): string {
+    const tono = (id * 47) % 360;
+    return `linear-gradient(135deg, hsl(${tono}, 60%, 35%), hsl(${(tono + 50) % 360}, 65%, 55%))`;
   }
 
   private cargar(): void {
