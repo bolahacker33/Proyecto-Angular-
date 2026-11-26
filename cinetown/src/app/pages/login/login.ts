@@ -88,7 +88,10 @@ export class Login {
     this.error.set('');
     const { username, password } = this.form.getRawValue();
     this.auth.login(username, password).subscribe({
-      next: () => this.router.navigate(['/cartelera']),
+      next: () => {
+        this.cargando.set(false);
+        this.router.navigate(['/cartelera']);
+      },
       error: () => {
         this.cargando.set(false);
         this.error.set('Usuario o contraseña incorrectos');
