@@ -4,6 +4,7 @@ import { rolGuard } from './guards/rol.guard';
 import { AdminPeliculas } from './pages/admin-peliculas/admin-peliculas';
 import { AdminInformes } from './pages/admin-informes/admin-informes';
 import { Cartelera } from './pages/cartelera/cartelera';
+import { DetallePelicula } from './pages/detalle-pelicula/detalle-pelicula';
 import { Compras } from './pages/compras/compras';
 import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
@@ -14,6 +15,7 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
   { path: 'cartelera', component: Cartelera, canActivate: [authGuard] },
+  { path: 'pelicula/:id', component: DetallePelicula, canActivate: [authGuard] },
   { path: 'sesiones', component: Sesiones, canActivate: [rolGuard('CLIENTE', 'TAQUILLA')] },
   {
     path: 'mis-compras',
