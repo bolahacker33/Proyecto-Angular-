@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Pagina } from '../models/pagina';
-import { Pelicula } from '../models/pelicula';
+import { CambiarCartelera, CrearPelicula, EditarPelicula, Pelicula } from '../models/pelicula';
 
 export interface FiltrosPelicula {
   titulo?: string;
@@ -12,13 +12,11 @@ export interface FiltrosPelicula {
   cartelera?: boolean;
 }
 
-/** Acceso a los endpoints de películas. */
 @Injectable({ providedIn: 'root' })
 export class PeliculaService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/peliculas`;
 
-  /** Lista películas con filtros opcionales y paginación (pagina empieza en 0). */
   listar(filtros: FiltrosPelicula, pagina: number, tamanio: number): Observable<Pagina<Pelicula>> {
     let params = new HttpParams().set('pagina', pagina).set('tamanio', tamanio);
     if (filtros.titulo) params = params.set('titulo', filtros.titulo);
@@ -32,5 +30,22 @@ export class PeliculaService {
         total: (r.totalElements ?? r.page?.totalElements ?? 0) as number,
       })),
     );
+  }
+
+  obtener(id: number): Observable<Pelicula> {
+    return this.http.get<Pelicula>(`${this.url}/${id}`);
+  }
+
+  crear(datos: CrearPelicula): Observable<Pelicula> {
+    return this.http.post<Pelicula>(this.url, datos);
+  }
+
+  editar(id: number, datos: EditarPelicula): Observable<Pelicula> {
+    return this.http.put<Pelicula>(`${this.url}/${id}`, datos);
+  }
+
+  cambiarCartelera(id: number, cartelera: boolean): Observable<Pelicula> {
+    const cuerpo: CambiarCartelera = { cartelera };
+    return this.http.patch<Pelicula>(`${this.url}/${id}/cartelera`, cuerpo);
   }
 }
