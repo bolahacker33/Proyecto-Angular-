@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -15,6 +16,7 @@ import { PeliculaService } from '../../services/pelicula.service';
   selector: 'app-cartelera',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -81,7 +83,7 @@ import { PeliculaService } from '../../services/pelicula.service';
             </span>
           </div>
           <mat-card-content>
-            <h3>{{ p.titulo }}</h3>
+            <h3><a [routerLink]="['/pelicula', p.id]">{{ p.titulo }}</a></h3>
             <p class="datos">{{ p.anio }} · {{ p.duracion }} min · {{ etiqueta(p.clasificacion) }}</p>
             <div class="generos">
               @for (g of unicos(p.generos); track g) {
@@ -164,6 +166,13 @@ import { PeliculaService } from '../../services/pelicula.service';
     h3 {
       margin: 14px 0 4px;
       font-size: 19px;
+    }
+    h3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    h3 a:hover {
+      text-decoration: underline;
     }
     .datos {
       margin: 0 0 10px;
