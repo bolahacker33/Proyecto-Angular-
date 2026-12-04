@@ -1,0 +1,15 @@
+.cabecera h1 { margin: 0; font-size: 34px; color: #14162b; }
+.cabecera p { margin: 4px 0 20px; color: #666b8a; }
+.panel { padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+.panel h2 { margin: 0 0 12px; }
+.formulario { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; align-items: start; }
+.formulario button { height: 56px; }
+.titulo-listado { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+h3 { margin: 20px 0 8px; color: #3b3f6b; text-transform: capitalize; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: #666b8a; padding: 8px; border-bottom: 2px solid #e9ebf8; }
+td { padding: 8px; border-bottom: 1px solid #e9ebf8; }
+.titulo { font-weight: 600; }
+.vacio { text-align: center; color: #666b8a; }
+.error { color: #b3261e; }
+.exito { color: #1b7f3b; font-weight: 600; }

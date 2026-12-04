@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Sesion } from '../models/sesion';
+import { CrearSesion, Sesion } from '../models/sesion';
 
 /** Acceso a los endpoints de sesiones. */
 @Injectable({ providedIn: 'root' })
@@ -19,5 +19,10 @@ export class SesionService {
     return this.http
       .get<any>(this.url, { params })
       .pipe(map((r) => (Array.isArray(r) ? r : r.content) as Sesion[]));
+  }
+
+  /** Programa una sesión nueva (solo ADMIN). */
+  crear(sesion: CrearSesion): Observable<Sesion> {
+    return this.http.post<Sesion>(this.url, sesion);
   }
 }

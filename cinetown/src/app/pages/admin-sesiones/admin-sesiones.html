@@ -1,0 +1,99 @@
+<header class="cabecera">
+  <h1>Programación de sesiones</h1>
+  <p>Programa nuevas sesiones y consulta la programación por día</p>
+</header>
+
+<mat-card class="panel">
+  <h2>Nueva sesión</h2>
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Película</mat-label>
+      <mat-select formControlName="peliculaId">
+        @for (p of peliculas(); track p.id) {
+          <mat-option [value]="p.id">{{ p.titulo }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Elige una película</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sala</mat-label>
+      <mat-select formControlName="salaId">
+        @for (s of salas(); track s.id) {
+          <mat-option [value]="s.id">Sala {{ s.numero }} ({{ s.capacidad }} butacas)</mat-option>
+        }
+      </mat-select>
+      <mat-error>Elige una sala</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha y hora de inicio</mat-label>
+      <input matInput type="datetime-local" formControlName="fechaHoraInicio" />
+      @if (form.controls.fechaHoraInicio.hasError('pasada')) {
+        <mat-error>La fecha tiene que ser futura</mat-error>
+      } @else {
+        <mat-error>Indica la fecha y la hora</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Precio base (€)</mat-label>
+      <input matInput type="number" step="0.5" min="1" formControlName="precioBase" />
+      <mat-error>El precio tiene que estar entre 1 y 30 €</mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="form.invalid || guardando()">
+      {{ guardando() ? 'Guardando…' : 'Programar sesión' }}
+    </button>
+  </form>
+
+  @if (guardando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (exito()) {
+    <p class="exito">{{ exito() }}</p>
+  }
+</mat-card>
+
+<mat-card class="panel">
+  <div class="titulo-listado">
+    <h2>Programación</h2>
+    <mat-checkbox [checked]="verPasadas()" (change)="verPasadas.set($event.checked)">
+      Ver sesiones pasadas
+    </mat-checkbox>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (errorListado()) {
+    <p class="error">{{ errorListado() }}</p>
+  }
+
+  @for (grupo of grupos(); track grupo.fecha) {
+    <h3>{{ nombreDia(grupo.fecha) }} · {{ grupo.sesiones.length }} sesiones</h3>
+    <table>
+      <thead>
+        <tr><th>Hora</th><th>Película</th><th>Sala</th><th>Precio</th><th>Libres</th></tr>
+      </thead>
+      <tbody>
+        @for (s of grupo.sesiones; track s.id) {
+          <tr>
+            <td>{{ formatearFecha(s.fechaHoraInicio) }}</td>
+            <td class="titulo">{{ s.pelicula }}</td>
+            <td>{{ s.sala }}</td>
+            <td>{{ euros(s.precioBase) }}</td>
+            <td>{{ s.asientosLibres }} / {{ s.capacidad }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @empty {
+    @if (!cargando()) {
+      <p class="vacio">No hay sesiones programadas.</p>
+    }
+  }
+</mat-card>

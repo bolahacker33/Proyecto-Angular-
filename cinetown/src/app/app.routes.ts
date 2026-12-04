@@ -3,6 +3,7 @@ import { authGuard } from './guards/auth.guard';
 import { rolGuard } from './guards/rol.guard';
 import { AdminPeliculas } from './pages/admin-peliculas/admin-peliculas';
 import { AdminInformes } from './pages/admin-informes/admin-informes';
+import { AdminSesiones } from './pages/admin-sesiones/admin-sesiones';
 import { Cartelera } from './pages/cartelera/cartelera';
 import { DetallePelicula } from './pages/detalle-pelicula/detalle-pelicula';
 import { Compras } from './pages/compras/compras';
@@ -32,5 +33,6 @@ export const routes: Routes = [
   { path: 'taquilla', component: Sesiones, canActivate: [rolGuard('TAQUILLA')] },
   { path: 'admin/peliculas', component: AdminPeliculas, canActivate: [rolGuard('ADMIN')] },
   { path: 'admin/informes', component: AdminInformes, canActivate: [rolGuard('ADMIN')] },
+  { path: 'admin/sesiones', component: AdminSesiones, canActivate: [rolGuard('ADMIN')] },
   { path: '**', redirectTo: 'login' },
 ];
