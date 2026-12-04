@@ -1,40 +1,49 @@
-mat-toolbar {
-  background: linear-gradient(90deg, #14162b, #2b2f5e);
-  color: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  gap: 4px;
-}
+:host { display: flex; flex-direction: column; min-height: 100vh; }
 
+.barra {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13, 11, 22, 0.95); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(245, 197, 24, 0.25);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.barra-contenido {
+  max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 68px;
+  display: flex; align-items: center; gap: 28px;
+}
 .logo {
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: 0.5px;
-  margin-right: 24px;
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;
+  font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+}
+.logo strong { color: #f5c518; font-weight: 800; }
+.logo-icono {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font-size: 20px;
+  background: linear-gradient(135deg, #e5383b, #b0173a); box-shadow: 0 4px 14px rgba(229, 56, 59, 0.45);
 }
 
-.logo span {
-  color: #e8506a;
+.menu { display: flex; gap: 6px; flex: 1; }
+.menu a {
+  color: #d4cfe6; text-decoration: none; font-weight: 500; font-size: 15px;
+  padding: 8px 14px; border-radius: 999px; transition: background 0.2s, color 0.2s;
 }
+.menu a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.menu a.activo { color: #14121f; background: #f5c518; font-weight: 600; }
 
-.espacio {
-  flex: 1 1 auto;
+.usuario { display: flex; align-items: center; gap: 12px; }
+.chip {
+  display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
-.activo {
-  background: rgba(255, 255, 255, 0.18);
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #f5c518, #e5383b); color: #14121f; font-weight: 700;
 }
-
-.sesion {
-  font-size: 14px;
-  opacity: 0.9;
-  margin-right: 8px;
+.nombre { color: #fff; font-weight: 600; font-size: 14px; }
+.rol {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(58, 134, 255, 0.2); color: #8fb8ff;
 }
-
-main {
-  padding: 24px 16px;
-}
+.rol[data-rol='ADMIN'] { background: rgba(229, 56, 59, 0.2); color: #ff8a8c; }
+.rol[data-rol='TAQUILLA'] { background: rgba(245, 197, 24, 0.2); color: #f5c518; }
 
 .salir, .btn-claro {
   background: transparent; color: #e6e2f3; border: 1px solid rgba(255, 255, 255, 0.25);

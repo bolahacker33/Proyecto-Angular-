@@ -1,0 +1,93 @@
+<section class="hero">
+  <div class="hero-texto">
+    <span class="sobretitulo">Ahora en CineTown</span>
+    <h1>Cartelera</h1>
+    <p>Elige tu película, mira sus sesiones y reserva tus entradas en segundos.</p>
+    @if (hoyEsMiercoles) {
+      <span class="promo">🎟️ Hoy es miércoles: 30 % de descuento</span>
+    }
+  </div>
+  <div class="hero-dato">
+    <strong>{{ total() }}</strong>
+    <span>películas</span>
+  </div>
+</section>
+
+<form class="filtros" [formGroup]="form" (ngSubmit)="buscar()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Título</mat-label>
+    <input matInput formControlName="titulo" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Género</mat-label>
+    <input matInput formControlName="genero" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Clasificación</mat-label>
+    <mat-select formControlName="clasificacion">
+      <mat-option value="">Todas</mat-option>
+      <mat-option value="TP">Todos los públicos</mat-option>
+      <mat-option value="MAYORES_12">Mayores 12</mat-option>
+      <mat-option value="MAYORES_16">Mayores 16</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Estado</mat-label>
+    <mat-select formControlName="cartelera">
+      <mat-option value="">Todas</mat-option>
+      <mat-option value="true">En cartelera</mat-option>
+      <mat-option value="false">Fuera de cartelera</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <div class="acciones">
+    <button mat-flat-button type="submit">Buscar</button>
+    <button mat-stroked-button type="button" (click)="limpiar()">Limpiar</button>
+  </div>
+</form>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (error()) {
+  <p class="mensaje error">{{ error() }}</p>
+}
+@if (!cargando() && !error() && peliculas().length === 0) {
+  <p class="mensaje">🎬 No hay películas con esos filtros.</p>
+}
+
+<div class="rejilla">
+  @for (p of peliculas(); track p.id) {
+    <article class="pelicula" [class.fuera]="!p.cartelera">
+      <a class="poster" [routerLink]="['/pelicula', p.id]" [style.background]="fondo(p.id)">
+        <span class="edad" [attr.data-edad]="colorEdad(p.clasificacion)">{{ etiqueta(p.clasificacion) }}</span>
+        <span class="estado" [class.on]="p.cartelera">{{ p.cartelera ? 'En cartelera' : 'Fuera de cartelera' }}</span>
+        <span class="inicial">{{ p.titulo.charAt(0) }}</span>
+        <span class="titulo-poster">{{ p.titulo }}</span>
+        <div class="capa">
+          <p>{{ p.sinopsis || 'Sin sinopsis.' }}</p>
+          <span class="ver">Ver detalle →</span>
+        </div>
+      </a>
+      <div class="info">
+        <h3><a [routerLink]="['/pelicula', p.id]">{{ p.titulo }}</a></h3>
+        <p class="datos">{{ p.anio }} · {{ formatearDuracion(p.duracion) }}</p>
+        <div class="generos">
+          @for (g of unicos(p.generos); track g) {
+            <span class="etiqueta">{{ g }}</span>
+          }
+        </div>
+        <div class="botones">
+          <a mat-flat-button [routerLink]="['/pelicula', p.id]">Ver sesiones</a>
+        </div>
+      </div>
+    </article>
+  }
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageSize]="tamanio()"
+  [pageIndex]="pagina()"
+  [pageSizeOptions]="[5, 10, 20]"
+  (page)="cambiarPagina($event)"
+/>
