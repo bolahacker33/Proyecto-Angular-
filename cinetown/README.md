@@ -1,59 +1,55 @@
-# Cinetown
+# CineTown Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Aplicación cliente en Angular para el cine CineTown, del Ecosistema SafaReyes (2º DAW, DWEC). Consume la API REST CineLuis, hecha en Spring Boot.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js y npm
+- Angular CLI (se usa con `npx`)
+- Java 21 o superior y PostgreSQL, para la API CineLuis
 
-```bash
-ng serve
-```
+## Cómo levantar el proyecto
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+1. Arrancar la API CineLuis desde su carpeta, con las variables de la base de datos definidas (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA`):
 
-## Code scaffolding
+        ./mvnw spring-boot:run
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+2. Instalar las dependencias del cliente:
 
-```bash
-ng generate component component-name
-```
+        npm install
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+3. Arrancar la aplicación y abrir `http://localhost:4200`:
 
-```bash
-ng generate --help
-```
+        npx ng serve --port 4200
 
-## Building
+La URL de la API se configura en `src/environments/environment.ts`.
 
-To build the project run:
+## Roles
 
-```bash
-ng build
-```
+| Rol | Qué puede hacer |
+| --- | --- |
+| CLIENTE | Ver la cartelera y el detalle de las películas, comprar entradas, ver y cancelar sus compras |
+| TAQUILLA | Vender entradas y consultar todas las compras |
+| ADMIN | Gestionar películas, programar sesiones y ver informes |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Autenticación
 
-## Running unit tests
+El login hace `POST /api/v1/auth/login` y la API devuelve un token JWT. El token se guarda en `sessionStorage` con su caducidad. El interceptor lo envía como `Authorization: Bearer` en cada petición, y la sesión se cierra sola cuando el token caduca o la API responde 401. Los guards protegen las rutas según la sesión y el rol.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Estructura
 
-```bash
-ng test
-```
+- `models`: interfaces y clases del dominio
+- `services`: servicios con HttpClient y de autenticación
+- `components`: componentes reutilizables
+- `pages`: una carpeta por vista
+- `guards`: protección de rutas por sesión y rol
+- `interceptors`: envío del token JWT
+- `utils`: funciones propias (precios, formatos, validaciones)
 
-## Running end-to-end tests
+## Pantalla destacada
 
-For end-to-end (e2e) testing, run:
+La compra de entradas (`/sesiones`) se actualiza sola cada 10 segundos para mostrar los asientos libres.
 
-```bash
-ng e2e
-```
+## API real y datos simulados
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Todas las pantallas funcionan contra la API real CineLuis. No se usan datos simulados.
