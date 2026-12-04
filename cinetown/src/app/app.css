@@ -35,3 +35,42 @@ mat-toolbar {
 main {
   padding: 24px 16px;
 }
+
+.salir, .btn-claro {
+  background: transparent; color: #e6e2f3; border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; text-decoration: none; transition: 0.2s;
+}
+.salir:hover, .btn-claro:hover { border-color: #e5383b; background: #e5383b; color: #fff; }
+.btn-dorado {
+  background: #f5c518; color: #14121f; padding: 8px 18px; border-radius: 999px;
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.btn-dorado:hover { background: #ffd84d; }
+.hamburguesa { display: none; }
+
+.contenido {
+  flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
+  padding: 32px 24px 56px; box-sizing: border-box;
+}
+
+.pie { background: #0d0b16; color: #8d88a3; font-size: 13px; border-top: 1px solid rgba(245, 197, 24, 0.2); }
+.pie-contenido {
+  max-width: 1240px; margin: 0 auto; padding: 24px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.pie strong { color: #f5c518; }
+
+@media (max-width: 860px) {
+  .barra-contenido { gap: 12px; }
+  .hamburguesa {
+    display: block; margin-left: auto; background: none; border: none;
+    color: #fff; font-size: 26px; cursor: pointer;
+  }
+  .menu {
+    display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column;
+    background: #0d0b16; padding: 12px 24px 20px; border-bottom: 1px solid rgba(245, 197, 24, 0.25);
+  }
+  .menu.abierto { display: flex; }
+  .nombre { display: none; }
+}

@@ -1,18 +1,42 @@
-<mat-toolbar color="primary">
-  <span class="logo">🎬 Cine<span>Town</span></span>
-  @if (auth.usuario(); as usuario) {
-    @for (opcion of usuario.opcionesMenu(); track opcion.ruta) {
-      <a mat-button [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.texto }}</a>
-    }
-    <span class="espacio"></span>
-    <span class="sesion">{{ usuario.username }} · {{ usuario.rol }}</span>
-    <button mat-button (click)="salir()">Salir</button>
-  } @else {
-    <span class="espacio"></span>
-    <a mat-button routerLink="/login">Entrar</a>
-    <a mat-button routerLink="/registro">Registro</a>
-  }
-</mat-toolbar>
-<main>
-  <div class="contenedor"><router-outlet /></div>
+<header class="barra">
+  <div class="barra-contenido">
+    <a routerLink="/cartelera" class="logo">
+      <span class="logo-icono">🎬</span>
+      <span>Cine<strong>Town</strong></span>
+    </a>
+
+    <button class="hamburguesa" type="button" aria-label="Abrir menú" (click)="menuAbierto.set(!menuAbierto())">☰</button>
+
+    <nav class="menu" [class.abierto]="menuAbierto()">
+      @for (o of opciones(); track o.ruta) {
+        <a [routerLink]="o.ruta" routerLinkActive="activo" (click)="menuAbierto.set(false)">{{ o.texto }}</a>
+      }
+    </nav>
+
+    <div class="usuario">
+      @if (usuario(); as u) {
+        <div class="chip">
+          <span class="avatar">{{ inicial() }}</span>
+          <span class="nombre">{{ u.username }}</span>
+          <span class="rol" [attr.data-rol]="u.rol">{{ u.rol }}</span>
+        </div>
+        <button class="salir" type="button" (click)="salir()">Salir</button>
+      } @else {
+        <a routerLink="/login" class="btn-claro">Entrar</a>
+        <a routerLink="/registro" class="btn-dorado">Crear cuenta</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="contenido">
+  <router-outlet />
 </main>
+
+<footer class="pie">
+  <div class="pie-contenido">
+    <span><strong>CineTown</strong> · Ecosistema SafaReyes</span>
+    <span>Miércoles, 30 % de descuento en todas las sesiones</span>
+    <span>© {{ anio }} · Proyecto DWEC</span>
+  </div>
+</footer>

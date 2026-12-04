@@ -17,3 +17,29 @@ body {
   max-width: 1200px;
   margin: 0 auto;
 }
+
+/* ===== Tema CineTown ===== */
+html {
+  --mat-sys-primary: #b0173a;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #ffdadc;
+  --mat-sys-on-primary-container: #40000f;
+  --mat-sys-secondary-container: #fff1c2;
+  --mat-sys-on-secondary-container: #3d2f00;
+}
+body {
+  margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #1b1726; background-color: #f5f3f9;
+  background-image: radial-gradient(circle at 0% 0%, rgba(245, 197, 24, 0.1), transparent 35%),
+    radial-gradient(circle at 100% 10%, rgba(176, 23, 58, 0.08), transparent 40%);
+  background-attachment: fixed;
+}
+h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; letter-spacing: -0.3px; }
+.cabecera { border-left: 5px solid #f5c518; padding-left: 16px; margin-bottom: 8px; }
+.mat-mdc-card {
+  border-radius: 18px !important; border: 1px solid #ebe7f3;
+  box-shadow: 0 10px 30px rgba(27, 23, 38, 0.06) !important;
+}
+.mat-mdc-button-base { border-radius: 999px !important; font-weight: 600 !important; }
+table th { text-transform: uppercase; font-size: 12px; letter-spacing: 0.6px; }
+table tbody tr:hover td { background: #faf8fd; }
+::selection { background: #f5c518; color: #14121f; }
