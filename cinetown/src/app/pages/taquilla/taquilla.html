@@ -1,0 +1,123 @@
+<header class="cabecera">
+  <h1>Taquilla</h1>
+  <p>Venta de entradas en el mostrador y consulta de compras</p>
+</header>
+
+<div class="resumen-turno">
+  <div><span>Ventas del turno</span><strong>{{ ventasValidas().length }}</strong></div>
+  <div><span>Entradas vendidas</span><strong>{{ entradasTurno() }}</strong></div>
+  <div><span>Recaudado</span><strong>{{ euros(totalTurno()) }}</strong></div>
+</div>
+
+<div class="columnas">
+  <mat-card class="panel">
+    <h2>1. Elige la sesión</h2>
+    <input type="date" class="fecha" [value]="fecha()" (change)="cambiarFecha($any($event.target).value)" />
+    @if (esMiercoles(fecha())) {
+      <p class="aviso">Miércoles: 30 % de descuento en todas las sesiones</p>
+    }
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <div class="sesiones">
+      @for (s of sesionesDisponibles(); track s.id) {
+        <button
+          type="button"
+          class="sesion"
+          [class.elegida]="sesionElegida()?.id === s.id"
+          [disabled]="s.asientosLibres === 0"
+          (click)="elegir(s)"
+        >
+          <strong>{{ hora(s.fechaHoraInicio) }}</strong>
+          <span class="peli">{{ s.pelicula }}</span>
+          <span>Sala {{ s.sala }} · {{ s.asientosLibres === 0 ? 'Completa' : s.asientosLibres + ' libres' }}</span>
+        </button>
+      } @empty {
+        @if (!cargando()) {
+          <p class="vacio">No quedan sesiones ese día.</p>
+        }
+      }
+    </div>
+  </mat-card>
+
+  <mat-card class="panel">
+    <h2>2. Entradas y cobro</h2>
+    @if (sesionElegida(); as s) {
+      @if (seleccion(); as sel) {
+        <p class="elegida-texto">{{ s.pelicula }} · Sala {{ s.sala }} · {{ formatearFecha(s.fechaHoraInicio) }}</p>
+        <div class="contador">
+          <button mat-stroked-button type="button" (click)="cambiarEntradas(-1)" [disabled]="numEntradas() <= 1">−</button>
+          <span>{{ sel.numEntradas }} {{ sel.numEntradas === 1 ? 'entrada' : 'entradas' }}</span>
+          <button mat-stroked-button type="button" (click)="cambiarEntradas(1)" [disabled]="numEntradas() >= maxEntradas()">+</button>
+        </div>
+        <p>Precio por entrada: {{ euros(sel.precioUnitario()) }}</p>
+        <p class="total">Total: {{ euros(sel.total()) }}</p>
+        <button mat-flat-button type="button" (click)="vender()" [disabled]="vendiendo()">
+          {{ vendiendo() ? 'Vendiendo…' : 'Cobrar y vender' }}
+        </button>
+      }
+    } @else {
+      <p class="vacio">Elige una sesión de la lista.</p>
+    }
+    @if (vendiendo()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    @if (exito()) {
+      <p class="exito">{{ exito() }}</p>
+    }
+  </mat-card>
+</div>
+
+<mat-card class="panel">
+  <h2>Consultar una compra</h2>
+  <div class="buscador">
+    <mat-form-field appearance="outline">
+      <mat-label>Código de la compra</mat-label>
+      <input matInput [value]="codigoBuscado()" (input)="codigoBuscado.set($any($event.target).value)" (keyup.enter)="buscar()" />
+    </mat-form-field>
+    <button mat-flat-button type="button" (click)="buscar()" [disabled]="buscando() || !codigoBuscado().trim()">Buscar</button>
+  </div>
+  @if (buscando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (errorBusqueda()) {
+    <p class="error">{{ errorBusqueda() }}</p>
+  }
+  @if (compraEncontrada(); as c) {
+    <div class="ficha">
+      <p><strong>{{ c.codigo }}</strong> · <span class="estado">{{ c.estado }}</span></p>
+      <p>{{ c.pelicula }} · Sala {{ c.sala }} · {{ formatearFecha(c.fechaHoraInicio) }}</p>
+      <p>{{ c.numEntradas }} entradas · {{ euros(c.precioTotal) }} · {{ c.username ?? 'Venta en taquilla' }}</p>
+      @if (sePuedeCancelar(c)) {
+        <button mat-stroked-button type="button" (click)="cancelar(c)">Cancelar compra</button>
+      }
+    </div>
+  }
+</mat-card>
+
+<mat-card class="panel">
+  <h2>Ventas de este turno</h2>
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Película</th><th>Inicio</th><th>Entradas</th><th>Total</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (v of ventasTurno(); track v.codigo) {
+        <tr [class.cancelada]="v.estado === 'CANCELADA'">
+          <td>{{ v.codigo }}</td>
+          <td class="titulo">{{ v.pelicula }}</td>
+          <td>{{ formatearFecha(v.fechaHoraInicio) }}</td>
+          <td>{{ v.numEntradas }}</td>
+          <td>{{ euros(v.precioTotal) }}</td>
+          <td>{{ v.estado }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (ventasTurno().length === 0) {
+    <p class="vacio">Todavía no hay ventas en este turno.</p>
+  }
+</mat-card>

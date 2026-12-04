@@ -33,6 +33,11 @@ export class CompraService {
     return this.http.post<Compra>(this.url, datos);
   }
 
+  /** Busca una compra por su código. */
+  obtener(codigo: string): Observable<Compra> {
+    return this.http.get<Compra>(`${this.url}/${codigo}`);
+  }
+
   /** Cancela una compra por su código. */
   cancelar(codigo: string): Observable<Compra> {
     return this.http.patch<Compra>(`${this.url}/${codigo}/cancelar`, {});
