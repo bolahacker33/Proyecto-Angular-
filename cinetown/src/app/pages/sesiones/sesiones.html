@@ -1,0 +1,104 @@
+<header class="cabecera">
+  <h1>Sesiones</h1>
+  <p>Elige sesión y butacas. Las butacas ocupadas se actualizan en directo cada 10 segundos.</p>
+</header>
+
+<div class="barra-fecha">
+  <label>
+    Fecha
+    <input type="date" [value]="fecha()" (change)="cambiarFecha($any($event.target).value)" />
+  </label>
+  @if (esMiercoles(fecha())) {
+    <span class="oferta">Miércoles: -30 % en todas las sesiones</span>
+  }
+  @if (ultimaActualizacion()) {
+    <span class="actualizado"><span class="punto"></span> En directo · {{ ultimaActualizacion() | date: 'HH:mm:ss' }}</span>
+  }
+</div>
+
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (error()) {
+  <p class="mensaje error">{{ error() }}</p>
+}
+
+@if (sesionAbierta(); as s) {
+  <section class="panel-butacas" id="panel-butacas">
+    <div class="panel-cabecera">
+      <div>
+        <h2>{{ s.pelicula }}</h2>
+        <p>{{ s.fechaHoraInicio | date: 'dd/MM/yyyy HH:mm' }} · Sala {{ s.sala }} · {{ s.asientosLibres }} butacas libres</p>
+      </div>
+      <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+    </div>
+
+    <div class="panel-cuerpo">
+      <app-mapa-sala
+        [capacidad]="s.capacidad"
+        [ocupadas]="ocupadas()"
+        [seleccionadas]="butacasElegidas()"
+        [deshabilitado]="comprando()"
+        (alternar)="alternarButaca($event)"
+      />
+
+      <aside class="resumen">
+        <h3>Tu selección</h3>
+        @if (butacasElegidas().length === 0) {
+          <p class="vacio">Pulsa las butacas libres del mapa para elegirlas.</p>
+        } @else {
+          <div class="chips">
+            @for (b of butacasElegidas(); track b) {
+              <button type="button" class="chip" title="Quitar" (click)="alternarButaca(b)">{{ b }} ✕</button>
+            }
+          </div>
+        }
+        @if (seleccion(); as sel) {
+          <div class="linea"><span>Entradas</span><strong>{{ butacasElegidas().length }}</strong></div>
+          <div class="linea"><span>Precio por entrada</span><strong>{{ euros(sel.precioUnitario()) }}</strong></div>
+          <div class="linea total">
+            <span>Total</span><strong>{{ euros(butacasElegidas().length > 0 ? sel.total() : 0) }}</strong>
+          </div>
+        }
+        <button
+          mat-flat-button
+          class="comprar"
+          type="button"
+          [disabled]="comprando() || butacasElegidas().length === 0"
+          (click)="comprar()"
+        >
+          {{ comprando() ? 'Comprando…' : 'Comprar ' + butacasElegidas().length + ' entradas' }}
+        </button>
+        @if (mensaje(); as m) {
+          <p class="mensaje-compra" [attr.data-tipo]="m.tipo">{{ m.texto }}</p>
+        }
+      </aside>
+    </div>
+  </section>
+}
+
+@if (!cargando() && !error() && sesiones().length === 0) {
+  <p class="mensaje">No hay sesiones para esa fecha.</p>
+}
+
+<div class="rejilla">
+  @for (s of sesiones(); track s.id) {
+    <article class="sesion" [class.activa]="sesionAbierta()?.id === s.id" [class.pasada]="haEmpezado(s)">
+      <div class="hora">{{ s.fechaHoraInicio | date: 'HH:mm' }}</div>
+      <h3>{{ s.pelicula }}</h3>
+      <p class="datos">Sala {{ s.sala }} · hasta las {{ s.fechaHoraFin | date: 'HH:mm' }}</p>
+      <mat-progress-bar mode="determinate" [value]="ocupacion(s)" />
+      <p class="libres" [class.agotada]="s.asientosLibres === 0">
+        {{ s.asientosLibres === 0 ? 'Agotada' : s.asientosLibres + ' de ' + s.capacidad + ' libres' }}
+      </p>
+      <div class="pie-sesion">
+        <span class="precio">{{ euros(precio(s)) }}</span>
+        @if (haEmpezado(s)) {
+          <span class="estado-sesion">Ya empezada</span>
+        } @else if (s.asientosLibres > 0) {
+          <button mat-flat-button type="button" (click)="abrir(s)">Elegir butacas</button>
+        }
+      </div>
+    </article>
+  }
+</div>

@@ -1,0 +1,34 @@
+<div class="sala">
+  <div class="pantalla"><span>PANTALLA</span></div>
+
+  <div class="filas">
+    @for (fila of filas(); track fila.letra) {
+      <div class="fila">
+        <span class="letra">{{ fila.letra }}</span>
+        <div class="butacas">
+          @for (b of fila.butacas; track b; let i = $index) {
+            <button
+              type="button"
+              class="butaca"
+              [class.pasillo]="i === 4"
+              [attr.data-estado]="estado(b)"
+              [disabled]="deshabilitado() || estado(b) === 'ocupada'"
+              [title]="'Butaca ' + b"
+              [attr.aria-label]="'Butaca ' + b + ', ' + estado(b)"
+              (click)="pulsar(b)"
+            >
+              {{ b.slice(1) }}
+            </button>
+          }
+        </div>
+        <span class="letra">{{ fila.letra }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="leyenda">
+    <span><i class="muestra libre"></i> Libre</span>
+    <span><i class="muestra seleccionada"></i> Tu selección</span>
+    <span><i class="muestra ocupada"></i> Ocupada</span>
+  </div>
+</div>

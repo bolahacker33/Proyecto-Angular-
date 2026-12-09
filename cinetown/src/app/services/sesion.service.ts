@@ -21,6 +21,11 @@ export class SesionService {
       .pipe(map((r) => (Array.isArray(r) ? r : r.content) as Sesion[]));
   }
 
+  /** Butacas ya ocupadas de una sesión, por ejemplo ["A3", "C7"]. */
+  asientosOcupados(sesionId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.url}/${sesionId}/asientos`);
+  }
+
   /** Programa una sesión nueva (solo ADMIN). */
   crear(sesion: CrearSesion): Observable<Sesion> {
     return this.http.post<Sesion>(this.url, sesion);

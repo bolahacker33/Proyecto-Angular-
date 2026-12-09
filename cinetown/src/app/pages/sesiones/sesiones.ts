@@ -1,194 +1,157 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Subject, catchError, merge, map, of, switchMap, tap, timer } from 'rxjs';
-import { Sesion } from '../../models/sesion';
+import { Subject, catchError, forkJoin, map, merge, of, switchMap, tap, timer } from 'rxjs';
+import { MapaSala } from '../../components/mapa-sala/mapa-sala';
 import { SeleccionEntradas } from '../../models/seleccion-entradas';
+import { Sesion } from '../../models/sesion';
 import { CompraService } from '../../services/compra.service';
 import { SesionService } from '../../services/sesion.service';
-import { esMiercoles } from '../../utils/precios';
+import { esMiercoles, precioEntrada } from '../../utils/precios';
 
 interface Mensaje {
-  tipo: 'ok' | 'error';
+  tipo: 'ok' | 'error' | 'aviso';
   texto: string;
 }
 
-/** Sesiones del día con compra de entradas. Se actualiza sola cada 10 segundos. */
+/**
+ * Pantalla destacada: sesiones del día y compra eligiendo butacas en el mapa de la sala.
+ * Se actualiza sola cada 10 segundos (sesiones y butacas ocupadas).
+ */
 @Component({
   selector: 'app-sesiones',
-  imports: [
-    DatePipe,
-    MatCardModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressBarModule,
-  ],
-  template: `
-    <header class="cabecera">
-      <h1>Sesiones</h1>
-      <p>Compra tus entradas. Los asientos libres se actualizan en directo.</p>
-    </header>
-
-    <mat-card class="panel">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Fecha</mat-label>
-        <input matInput type="date" [value]="fecha()" (change)="cambiarFecha($any($event.target).value)" />
-      </mat-form-field>
-      @if (ultimaActualizacion()) {
-        <span class="actualizado">Actualizado a las {{ ultimaActualizacion() | date: 'HH:mm:ss' }}</span>
-      }
-    </mat-card>
-
-    @if (cargando()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
-    @if (error()) {
-      <p class="mensaje error">{{ error() }}</p>
-    }
-    @if (!cargando() && !error() && sesiones().length === 0) {
-      <p class="mensaje">No hay sesiones para esa fecha.</p>
-    }
-
-    <div class="rejilla">
-      @for (s of sesiones(); track s.id) {
-        <mat-card class="sesion">
-          <mat-card-content>
-            <div class="hora">{{ s.fechaHoraInicio | date: 'HH:mm' }}</div>
-            <h3>{{ s.pelicula }}</h3>
-            <p class="datos">Sala {{ s.sala }} · hasta las {{ s.fechaHoraFin | date: 'HH:mm' }}</p>
-
-            <mat-progress-bar mode="determinate" [value]="ocupacion(s)" />
-            <p class="libres" [class.agotada]="s.asientosLibres === 0">
-              {{ s.asientosLibres === 0 ? 'Agotada' : s.asientosLibres + ' de ' + s.capacidad + ' asientos libres' }}
-            </p>
-
-            <div class="precio">
-              {{ seleccion(s).precioUnitario() }} € / entrada
-              @if (esMiercoles(s.fechaHoraInicio)) {
-                <span class="oferta">-30 % miércoles</span>
-              }
-            </div>
-
-            @if (s.asientosLibres > 0) {
-              <div class="compra">
-                <button mat-stroked-button (click)="cambiarEntradas(s, -1)">−</button>
-                <strong>{{ seleccion(s).numEntradas }}</strong>
-                <button mat-stroked-button (click)="cambiarEntradas(s, 1)">+</button>
-                <span class="total">Total: {{ seleccion(s).total() }} €</span>
-              </div>
-              <button
-                mat-flat-button
-                class="comprar"
-                [disabled]="comprando() === s.id"
-                (click)="comprar(s)"
-              >
-                {{ comprando() === s.id ? 'Comprando…' : 'Comprar entradas' }}
-              </button>
-            }
-
-            @if (mensajes()[s.id]; as m) {
-              <p class="aviso" [class.error]="m.tipo === 'error'">{{ m.texto }}</p>
-            }
-          </mat-card-content>
-        </mat-card>
-      }
-    </div>
-  `,
-  styles: `
-    .cabecera h1 { margin: 0; font-size: 34px; color: #14162b; }
-    .cabecera p { margin: 4px 0 20px; color: #666b8a; }
-    .panel { padding: 16px; margin-bottom: 16px; display: flex; flex-direction: row; align-items: center; gap: 16px; }
-    .actualizado { color: #666b8a; font-size: 13px; }
-    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
-    .sesion { border-top: 4px solid #e8506a; }
-    .hora { font-size: 32px; font-weight: 800; color: #14162b; margin-top: 12px; }
-    h3 { margin: 4px 0; font-size: 19px; }
-    .datos { margin: 0 0 12px; color: #666b8a; font-size: 14px; }
-    .libres { margin: 6px 0 12px; font-size: 14px; color: #1b6e2d; }
-    .libres.agotada { color: #b3261e; font-weight: bold; }
-    .precio { font-weight: 600; margin-bottom: 12px; }
-    .oferta { background: #e8506a; color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 10px; margin-left: 6px; }
-    .compra { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .total { margin-left: auto; font-weight: 600; }
-    .comprar { width: 100%; }
-    .aviso { margin: 12px 0 0; color: #1b6e2d; font-size: 14px; }
-    .aviso.error, .mensaje.error { color: #b3261e; }
-    .mensaje { text-align: center; color: #666b8a; }
-  `,
+  imports: [DatePipe, MatButtonModule, MatProgressBarModule, MapaSala],
+  templateUrl: './sesiones.html',
+  styleUrl: './sesiones.css',
 })
 export class Sesiones implements OnInit {
   private sesionService = inject(SesionService);
   private compraService = inject(CompraService);
   private destroyRef = inject(DestroyRef);
 
+  readonly esMiercoles = esMiercoles;
+
   sesiones = signal<Sesion[]>([]);
   fecha = signal(new Date().toLocaleDateString('sv-SE')); // yyyy-MM-dd
   cargando = signal(false);
   error = signal('');
-  comprando = signal<number | null>(null);
-  mensajes = signal<Record<number, Mensaje>>({});
   ultimaActualizacion = signal<Date | null>(null);
 
-  readonly esMiercoles = esMiercoles;
+  /** Sesión cuyo mapa de butacas está abierto. */
+  sesionAbierta = signal<Sesion | null>(null);
+  ocupadas = signal<string[]>([]);
+  butacasElegidas = signal<string[]>([]);
+  comprando = signal(false);
+  mensaje = signal<Mensaje | null>(null);
 
-  /** Selección de entradas de cada sesión, por id (arrays/mapas en cliente). */
-  private selecciones = new Map<number, SeleccionEntradas>();
+  /** Objeto de dominio con las butacas, el precio y el total de la compra. */
+  seleccion = computed(() => {
+    const sesion = this.sesionAbierta();
+    if (!sesion) return null;
+    const seleccion = new SeleccionEntradas(sesion);
+    this.butacasElegidas().forEach((b) => seleccion.alternarButaca(b));
+    return seleccion;
+  });
 
   /** Peticiones de recarga: true = mostrar barra de carga, false = recarga silenciosa. */
   private recarga$ = new Subject<boolean>();
 
   ngOnInit(): void {
-    // Recarga cada 10 s y cada vez que se pide manualmente (cambio de fecha o tras comprar).
+    // Cada 10 s (y cuando se pide) recarga las sesiones y las butacas de la sesión abierta.
     merge(timer(0, 10000).pipe(map(() => false)), this.recarga$)
       .pipe(
         tap((mostrarCarga) => this.cargando.set(mostrarCarga)),
-        switchMap(() =>
-          this.sesionService.listar(this.fecha()).pipe(
-            catchError(() => {
-              this.error.set('No se pudieron cargar las sesiones');
-              return of(null);
-            }),
-          ),
-        ),
+        switchMap(() => {
+          const abierta = this.sesionAbierta();
+          return forkJoin({
+            lista: this.sesionService.listar(this.fecha()).pipe(catchError(() => of(null))),
+            ocupadas: abierta
+              ? this.sesionService.asientosOcupados(abierta.id).pipe(catchError(() => of(null)))
+              : of(null),
+          });
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((lista) => {
+      .subscribe(({ lista, ocupadas }) => {
         this.cargando.set(false);
         if (lista) {
           this.error.set('');
-          // Ordenadas por hora de inicio.
           this.sesiones.set([...lista].sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio)));
           this.ultimaActualizacion.set(new Date());
+          const abierta = this.sesionAbierta();
+          if (abierta) this.sesionAbierta.set(lista.find((s) => s.id === abierta.id) ?? abierta);
+        } else {
+          this.error.set('No se pudieron cargar las sesiones');
         }
+        if (ocupadas) this.aplicarOcupadas(ocupadas);
       });
   }
 
   cambiarFecha(valor: string): void {
     if (!valor) return;
     this.fecha.set(valor);
+    this.cerrar();
     this.recarga$.next(true);
   }
 
-  /** Devuelve (o crea) la selección de entradas de una sesión. */
-  seleccion(s: Sesion): SeleccionEntradas {
-    let sel = this.selecciones.get(s.id);
-    if (!sel) {
-      sel = new SeleccionEntradas(s);
-      this.selecciones.set(s.id, sel);
-    }
-    return sel;
+  /** Abre el mapa de butacas de una sesión. */
+  abrir(sesion: Sesion): void {
+    this.sesionAbierta.set(sesion);
+    this.butacasElegidas.set([]);
+    this.ocupadas.set([]);
+    this.mensaje.set(null);
+    this.recargarOcupadas();
+    setTimeout(() =>
+      document.getElementById('panel-butacas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
   }
 
-  cambiarEntradas(s: Sesion, delta: number): void {
-    const sel = this.seleccion(s);
-    sel.numEntradas = Math.min(sel.numEntradas + delta, s.asientosLibres);
-    if (delta < 0) sel.numEntradas = Math.max(1, sel.numEntradas);
+  cerrar(): void {
+    this.sesionAbierta.set(null);
+    this.butacasElegidas.set([]);
+    this.ocupadas.set([]);
+    this.mensaje.set(null);
+  }
+
+  /** Añade o quita una butaca de la selección. */
+  alternarButaca(butaca: string): void {
+    const seleccion = this.seleccion();
+    if (!seleccion) return;
+    if (seleccion.alternarButaca(butaca)) {
+      this.butacasElegidas.set(seleccion.butacas);
+      this.mensaje.set(null);
+    } else {
+      this.mensaje.set({ tipo: 'aviso', texto: 'Como máximo puedes elegir 10 butacas por compra' });
+    }
+  }
+
+  comprar(): void {
+    const seleccion = this.seleccion();
+    if (!seleccion || this.butacasElegidas().length === 0) return;
+    this.comprando.set(true);
+    this.mensaje.set(null);
+
+    this.compraService.crear(seleccion.toCrearCompra()).subscribe({
+      next: (compra) => {
+        this.comprando.set(false);
+        this.butacasElegidas.set([]);
+        this.mensaje.set({
+          tipo: 'ok',
+          texto: `¡Compra realizada! Código ${compra.codigo} · Butacas ${(compra.butacas ?? []).join(', ')} · ${this.euros(compra.precioTotal)}`,
+        });
+        this.recarga$.next(false);
+      },
+      error: (e) => {
+        this.comprando.set(false);
+        this.mensaje.set({
+          tipo: 'error',
+          texto: e.error?.message ?? e.error?.mensaje ?? 'No se pudo realizar la compra',
+        });
+        this.recargarOcupadas();
+      },
+    });
   }
 
   /** Porcentaje de asientos ocupados. */
@@ -196,34 +159,36 @@ export class Sesiones implements OnInit {
     return Math.round(((s.capacidad - s.asientosLibres) / s.capacidad) * 100);
   }
 
-  comprar(s: Sesion): void {
-    this.comprando.set(s.id);
-    this.ponerMensaje(s.id, undefined);
-    this.compraService.crear(this.seleccion(s).toCrearCompra()).subscribe({
-      next: (compra) => {
-        this.comprando.set(null);
-        this.ponerMensaje(s.id, {
-          tipo: 'ok',
-          texto: `Compra realizada. Código ${compra.codigo} · ${compra.precioTotal} €`,
-        });
-        this.recarga$.next(false);
-      },
-      error: (e) => {
-        this.comprando.set(null);
-        this.ponerMensaje(s.id, {
-          tipo: 'error',
-          texto: e.error?.message ?? e.error?.mensaje ?? 'No se pudo realizar la compra',
-        });
-      },
+  haEmpezado(s: Sesion): boolean {
+    return new Date(s.fechaHoraInicio) <= new Date();
+  }
+
+  precio(s: Sesion): number {
+    return precioEntrada(s.precioBase, s.fechaHoraInicio);
+  }
+
+  euros(importe: number): string {
+    return importe.toFixed(2).replace('.', ',') + ' €';
+  }
+
+  private recargarOcupadas(): void {
+    const abierta = this.sesionAbierta();
+    if (!abierta) return;
+    this.sesionService.asientosOcupados(abierta.id).subscribe({
+      next: (ocupadas) => this.aplicarOcupadas(ocupadas),
+      error: () => this.mensaje.set({ tipo: 'error', texto: 'No se pudieron cargar las butacas' }),
     });
   }
 
-  private ponerMensaje(id: number, mensaje?: Mensaje): void {
-    this.mensajes.update((m) => {
-      const copia = { ...m };
-      if (mensaje) copia[id] = mensaje;
-      else delete copia[id];
-      return copia;
-    });
+  /** Actualiza las ocupadas y avisa si alguna de las elegidas la acaba de comprar otra persona. */
+  private aplicarOcupadas(ocupadas: string[]): void {
+    this.ocupadas.set(ocupadas);
+    const seleccion = this.seleccion();
+    if (!seleccion) return;
+    const perdidas = seleccion.quitarOcupadas(ocupadas);
+    if (perdidas.length > 0) {
+      this.butacasElegidas.set(seleccion.butacas);
+      this.mensaje.set({ tipo: 'aviso', texto: `Las butacas ${perdidas.join(', ')} acaban de ocuparse` });
+    }
   }
 }

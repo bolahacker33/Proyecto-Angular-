@@ -4,6 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MapaSala } from '../../components/mapa-sala/mapa-sala';
 import { Compra } from '../../models/compra';
 import { SeleccionEntradas } from '../../models/seleccion-entradas';
 import { Sesion } from '../../models/sesion';
@@ -16,12 +17,12 @@ import { esMiercoles } from '../../utils/precios';
 const CLAVE_TURNO = 'ventasTurno';
 
 /**
- * Pantalla de taquilla: venta de entradas en el mostrador,
+ * Pantalla de taquilla: venta de entradas eligiendo butacas en el mapa,
  * consulta de compras por código y resumen de las ventas del turno.
  */
 @Component({
   selector: 'app-venta-taquilla',
-  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
+  imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MapaSala],
   templateUrl: './taquilla.html',
   styleUrl: './taquilla.css',
 })
@@ -36,7 +37,8 @@ export class VentaTaquilla implements OnInit {
   fecha = signal(new Date().toLocaleDateString('sv-SE'));
   sesiones = signal<Sesion[]>([]);
   sesionElegida = signal<Sesion | null>(null);
-  numEntradas = signal(1);
+  ocupadas = signal<string[]>([]);
+  butacasElegidas = signal<string[]>([]);
   cargando = signal(false);
   vendiendo = signal(false);
   error = signal('');
@@ -64,15 +66,12 @@ export class VentaTaquilla implements OnInit {
       .sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio));
   });
 
-  /** Máximo de entradas: 10 por compra y nunca más que los asientos libres. */
-  maxEntradas = computed(() => Math.min(10, this.sesionElegida()?.asientosLibres ?? 10));
-
-  /** Objeto de dominio con el precio y el total de la venta actual. */
+  /** Objeto de dominio con las butacas, el precio y el total de la venta actual. */
   seleccion = computed(() => {
     const sesion = this.sesionElegida();
     if (!sesion) return null;
     const seleccion = new SeleccionEntradas(sesion);
-    seleccion.numEntradas = this.numEntradas();
+    this.butacasElegidas().forEach((b) => seleccion.alternarButaca(b));
     return seleccion;
   });
 
@@ -83,25 +82,35 @@ export class VentaTaquilla implements OnInit {
   cambiarFecha(valor: string): void {
     this.fecha.set(valor);
     this.sesionElegida.set(null);
+    this.butacasElegidas.set([]);
     this.cargarSesiones();
   }
 
   elegir(sesion: Sesion): void {
     this.sesionElegida.set(sesion);
-    this.numEntradas.set(1);
+    this.butacasElegidas.set([]);
+    this.ocupadas.set([]);
     this.error.set('');
     this.exito.set('');
+    this.cargarOcupadas();
   }
 
-  cambiarEntradas(cambio: number): void {
-    const valor = this.numEntradas() + cambio;
-    this.numEntradas.set(Math.min(this.maxEntradas(), Math.max(1, valor)));
+  /** Añade o quita una butaca de la venta. */
+  alternarButaca(butaca: string): void {
+    const seleccion = this.seleccion();
+    if (!seleccion) return;
+    if (seleccion.alternarButaca(butaca)) {
+      this.butacasElegidas.set(seleccion.butacas);
+      this.error.set('');
+    } else {
+      this.error.set('Como máximo se pueden vender 10 butacas por compra');
+    }
   }
 
   /** Registra la venta en la API y la añade al turno. */
   vender(): void {
     const seleccion = this.seleccion();
-    if (!seleccion) return;
+    if (!seleccion || this.butacasElegidas().length === 0) return;
     this.vendiendo.set(true);
     this.error.set('');
     this.exito.set('');
@@ -111,14 +120,16 @@ export class VentaTaquilla implements OnInit {
         this.vendiendo.set(false);
         this.actualizarTurno([compra, ...this.ventasTurno()]);
         this.exito.set(
-          `Venta ${compra.codigo}: ${compra.numEntradas} entradas, ${this.euros(compra.precioTotal)}`,
+          `Venta ${compra.codigo}: butacas ${(compra.butacas ?? []).join(', ')} · ${this.euros(compra.precioTotal)}`,
         );
-        this.sesionElegida.set(null);
+        this.butacasElegidas.set([]);
         this.cargarSesiones();
+        this.cargarOcupadas();
       },
       error: (e) => {
         this.vendiendo.set(false);
         this.error.set(e.error?.message ?? 'No se pudo hacer la venta');
+        this.cargarOcupadas();
       },
     });
   }
@@ -151,7 +162,7 @@ export class VentaTaquilla implements OnInit {
     return compra.estado !== 'CANCELADA' && puedeCancelar(compra.fechaHoraInicio, compra.parkingUsado);
   }
 
-  /** Cancela la compra y actualiza la ficha, el turno y los asientos libres. */
+  /** Cancela la compra y devuelve sus butacas a la sesión. */
   cancelar(compra: Compra): void {
     this.errorBusqueda.set('');
     this.comprasServicio.cancelar(compra.codigo).subscribe({
@@ -161,6 +172,7 @@ export class VentaTaquilla implements OnInit {
           this.ventasTurno().map((v) => (v.codigo === actualizada.codigo ? actualizada : v)),
         );
         this.cargarSesiones();
+        this.cargarOcupadas();
       },
       error: (e) => this.errorBusqueda.set(e.error?.message ?? 'No se pudo cancelar la compra'),
     });
@@ -179,12 +191,23 @@ export class VentaTaquilla implements OnInit {
     this.sesionesServicio.listar(this.fecha()).subscribe({
       next: (lista) => {
         this.sesiones.set(lista);
+        const elegida = this.sesionElegida();
+        if (elegida) this.sesionElegida.set(lista.find((s) => s.id === elegida.id) ?? elegida);
         this.cargando.set(false);
       },
       error: () => {
         this.cargando.set(false);
         this.error.set('No se pudieron cargar las sesiones');
       },
+    });
+  }
+
+  private cargarOcupadas(): void {
+    const sesion = this.sesionElegida();
+    if (!sesion) return;
+    this.sesionesServicio.asientosOcupados(sesion.id).subscribe({
+      next: (ocupadas) => this.ocupadas.set(ocupadas),
+      error: () => this.error.set('No se pudieron cargar las butacas'),
     });
   }
 
