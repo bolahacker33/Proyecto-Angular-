@@ -43,3 +43,10 @@ h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; letter-spacing: -0.3px
 table th { text-transform: uppercase; font-size: 12px; letter-spacing: 0.6px; }
 table tbody tr:hover td { background: #faf8fd; }
 ::selection { background: #f5c518; color: #14121f; }
+
+/* Butacas de una compra (Mis compras y listado de compras) */
+.butacas-compra { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.butaca-chip {
+  background: #f5c518; color: #14121f; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; line-height: 1.4;
+}

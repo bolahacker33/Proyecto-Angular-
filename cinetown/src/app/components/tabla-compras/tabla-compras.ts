@@ -23,7 +23,7 @@ import { Compra } from '../../models/compra';
             <p class="datos">
               {{ c.fechaHoraInicio | date: 'dd/MM/yyyy HH:mm' }} · Sala {{ c.sala }}
             </p>
-            <p class="importe">{{ c.numEntradas }} entradas · <strong>{{ c.precioTotal }} €</strong></p>
+            <p class="importe">{{ c.numEntradas }} entradas @if (c.butacas?.length) {<span class="butacas-compra">@for (b of c.butacas ?? []; track b) {<span class="butaca-chip">{{ b }}</span>}</span>}· <strong>{{ c.precioTotal }} €</strong></p>
             <p class="codigo">Código {{ c.codigo }}</p>
             @if (mostrarUsuario()) {
               <p class="datos">Cliente: {{ c.username ?? 'Venta en taquilla' }}</p>
