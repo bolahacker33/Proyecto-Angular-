@@ -77,7 +77,7 @@
     <h3>{{ nombreDia(grupo.fecha) }} · {{ grupo.sesiones.length }} sesiones</h3>
     <table>
       <thead>
-        <tr><th>Hora</th><th>Película</th><th>Sala</th><th>Precio</th><th>Libres</th></tr>
+        <tr><th>Hora</th><th>Película</th><th>Sala</th><th>Precio</th><th>Libres</th><th></th></tr>
       </thead>
       <tbody>
         @for (s of grupo.sesiones; track s.id) {
@@ -87,6 +87,11 @@
             <td>{{ s.sala }}</td>
             <td>{{ euros(s.precioBase) }}</td>
             <td>{{ s.asientosLibres }} / {{ s.capacidad }}</td>
+            <td>
+              @if (s.asientosLibres === s.capacidad) {
+                <button mat-stroked-button type="button" class="borrar" (click)="borrar(s)">Borrar</button>
+              }
+            </td>
           </tr>
         }
       </tbody>

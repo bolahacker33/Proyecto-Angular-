@@ -85,7 +85,7 @@ export class Cartelera implements OnInit {
   /** Código de color de la clasificación por edad, para el círculo del póster. */
   colorEdad(clasificacion: string): string {
     if (clasificacion === 'TP') return 'tp';
-    return clasificacion === 'MAYORES_12' ? 'm12' : 'm16';
+    return ['MAYORES_7', 'MAYORES_12'].includes(clasificacion) ? 'm12' : 'm16';
   }
 
   /** Degradado propio para cada película, calculado a partir de su id. */

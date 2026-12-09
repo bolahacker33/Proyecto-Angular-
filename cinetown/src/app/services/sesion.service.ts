@@ -30,4 +30,9 @@ export class SesionService {
   crear(sesion: CrearSesion): Observable<Sesion> {
     return this.http.post<Sesion>(this.url, sesion);
   }
+
+  /** Borra una sesión que todavía no tiene compras (solo ADMIN). */
+  borrar(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }

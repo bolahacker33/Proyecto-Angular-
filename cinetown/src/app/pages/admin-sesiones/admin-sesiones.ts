@@ -116,6 +116,20 @@ export class AdminSesiones implements OnInit {
       });
   }
 
+  /** Borra una sesión sin compras (DELETE) y recarga la programación. */
+  borrar(sesion: Sesion): void {
+    if (!confirm(`¿Borrar la sesión de ${sesion.pelicula} del ${formatearFecha(sesion.fechaHoraInicio)}?`)) return;
+    this.error.set('');
+    this.exito.set('');
+    this.sesionesServicio.borrar(sesion.id).subscribe({
+      next: () => {
+        this.exito.set(`Sesión de ${sesion.pelicula} borrada`);
+        this.cargarSesiones();
+      },
+      error: (e) => this.error.set(e.error?.message ?? 'No se pudo borrar la sesión'),
+    });
+  }
+
   /** Nombre largo del día, por ejemplo "sábado, 5 de diciembre". */
   nombreDia(fecha: string): string {
     return new Date(`${fecha}T00:00:00`).toLocaleDateString('es-ES', {
