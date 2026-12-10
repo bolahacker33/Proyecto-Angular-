@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -95,18 +94,24 @@ export class Registro {
     this.cargando.set(true);
     this.error.set('');
     const { username, password } = this.form.getRawValue();
-    this.auth
-      .registro(username, password)
-      .pipe(switchMap(() => this.auth.login(username, password)))
-      .subscribe({
-        next: () => {
-          this.exito.set('Cuenta creada correctamente');
-          this.router.navigate(['/cartelera']);
-        },
-        error: (e) => {
-          this.cargando.set(false);
-          this.error.set(e.status === 409 ? 'Ese usuario ya existe' : 'No se pudo crear la cuenta');
-        },
-      });
+    // Primero se crea la cuenta y, cuando la API responde, se inicia sesión con ella.
+    this.auth.registro(username, password).subscribe({
+      next: () => {
+        this.auth.login(username, password).subscribe({
+          next: () => {
+            this.exito.set('Cuenta creada correctamente');
+            this.router.navigate(['/cartelera']);
+          },
+          error: () => {
+            this.cargando.set(false);
+            this.error.set('Cuenta creada, pero no se pudo iniciar sesión. Entra desde el login.');
+          },
+        });
+      },
+      error: (e) => {
+        this.cargando.set(false);
+        this.error.set(e.status === 409 ? 'Ese usuario ya existe' : 'No se pudo crear la cuenta');
+      },
+    });
   }
 }
