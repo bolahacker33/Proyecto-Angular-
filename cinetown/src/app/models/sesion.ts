@@ -1,3 +1,4 @@
+/** Sesion tal y como llega en el JSON de la API. */
 export interface Sesion {
   id: number;
   pelicula: string;
@@ -10,6 +11,7 @@ export interface Sesion {
   asientosLibres: number;
 }
 
+/** Datos que se envían a la API (CrearSesion). */
 export interface CrearSesion {
   peliculaId: number;
   salaId: number;

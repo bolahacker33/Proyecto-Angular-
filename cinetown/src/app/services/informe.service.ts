@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Ocupacion, Recaudacion } from '../models/informes';
 
+/** Acceso a los informes de la API: recaudación por película y ocupación por día (solo ADMIN). */
 @Injectable({ providedIn: 'root' })
 export class InformeService {
   private http = inject(HttpClient);

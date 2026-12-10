@@ -1,3 +1,4 @@
+/** Recaudacion tal y como llega en el JSON de la API. */
 export interface Recaudacion {
   peliculaId: number;
   titulo: string;
@@ -5,6 +6,7 @@ export interface Recaudacion {
   recaudacionTotal: number;
 }
 
+/** Ocupacion tal y como llega en el JSON de la API. */
 export interface Ocupacion {
   sesionId: number;
   pelicula: string;

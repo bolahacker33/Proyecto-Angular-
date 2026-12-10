@@ -10,6 +10,7 @@ import { InformeService } from '../../services/informe.service';
 import { PeliculaService } from '../../services/pelicula.service';
 import { formatearFecha, fechaHoy } from '../../utils/formato';
 
+/** Informes del administrador: ocupación de las sesiones de un día y recaudación por película. */
 @Component({
   selector: 'app-admin-informes',
   imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatSelectModule, MatProgressBarModule],

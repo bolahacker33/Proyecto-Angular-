@@ -10,7 +10,7 @@ Aplicación cliente en Angular para el cine CineTown, del Ecosistema SafaReyes (
 
 ## Cómo levantar el proyecto
 
-1. Arrancar la API CineLuis desde su carpeta, con las variables de la base de datos definidas (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA`):
+1. Arrancar la API CineLuis desde su carpeta, con las variables de la base de datos definidas (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA`) y el secreto del token en `JWT_SECRET` (32 caracteres o más):
 
         ./mvnw spring-boot:run
 

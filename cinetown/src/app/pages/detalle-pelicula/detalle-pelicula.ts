@@ -10,6 +10,7 @@ import { SesionService } from '../../services/sesion.service';
 import { formatearDuracion, formatearFecha } from '../../utils/formato';
 import { precioEntrada } from '../../utils/precios';
 
+/** Detalle de una película con sus géneros y sus próximas sesiones. */
 @Component({
   selector: 'app-detalle-pelicula',
   imports: [RouterLink, MatCardModule, MatButtonModule, MatProgressBarModule],

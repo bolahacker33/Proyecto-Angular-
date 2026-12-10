@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { Pagina } from '../models/pagina';
 import { CambiarCartelera, CrearPelicula, EditarPelicula, Pelicula } from '../models/pelicula';
 
+/** FiltrosPelicula tal y como llega en el JSON de la API. */
 export interface FiltrosPelicula {
   titulo?: string;
   genero?: string;
@@ -12,6 +13,7 @@ export interface FiltrosPelicula {
   cartelera?: boolean;
 }
 
+/** Acceso a los endpoints de películas: listado con filtros y paginación, detalle, alta, edición y cambio de cartelera. */
 @Injectable({ providedIn: 'root' })
 export class PeliculaService {
   private http = inject(HttpClient);

@@ -15,6 +15,7 @@ interface Aviso {
   texto: string;
 }
 
+/** Gestión de películas del administrador: alta, edición y paso a cartelera o retirada. */
 @Component({
   selector: 'app-admin-peliculas',
   imports: [

@@ -12,12 +12,13 @@ import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
 import { Sesiones } from './pages/sesiones/sesiones';
 
+/** Rutas de la aplicación. Los guards protegen cada vista según la sesión y el rol del usuario. */
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'cartelera', pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
-  { path: 'cartelera', component: Cartelera, canActivate: [authGuard] },
-  { path: 'pelicula/:id', component: DetallePelicula, canActivate: [authGuard] },
+  { path: 'cartelera', component: Cartelera },
+  { path: 'pelicula/:id', component: DetallePelicula },
   { path: 'sesiones', component: Sesiones, canActivate: [rolGuard('CLIENTE', 'TAQUILLA')] },
   {
     path: 'mis-compras',
@@ -35,5 +36,5 @@ export const routes: Routes = [
   { path: 'admin/peliculas', component: AdminPeliculas, canActivate: [rolGuard('ADMIN')] },
   { path: 'admin/informes', component: AdminInformes, canActivate: [rolGuard('ADMIN')] },
   { path: 'admin/sesiones', component: AdminSesiones, canActivate: [rolGuard('ADMIN')] },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: 'cartelera' },
 ];
