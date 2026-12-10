@@ -1,20 +1,23 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Subject, catchError, forkJoin, map, merge, of, switchMap, tap, timer } from 'rxjs';
 import { MapaSala } from '../../components/mapa-sala/mapa-sala';
 import { SeleccionEntradas } from '../../models/seleccion-entradas';
 import { Sesion } from '../../models/sesion';
 import { CompraService } from '../../services/compra.service';
 import { SesionService } from '../../services/sesion.service';
+import { fechaHoy } from '../../utils/formato';
 import { esMiercoles, precioEntrada } from '../../utils/precios';
 
+/** Mensaje que se muestra junto al resumen de la compra. */
 interface Mensaje {
   tipo: 'ok' | 'error' | 'aviso';
   texto: string;
 }
+
+/** Cada cuánto se actualiza la pantalla, en milisegundos. */
+const REFRESCO_MS = 10000;
 
 /**
  * Pantalla destacada: sesiones del día y compra eligiendo butacas en el mapa de la sala.
@@ -26,15 +29,14 @@ interface Mensaje {
   templateUrl: './sesiones.html',
   styleUrl: './sesiones.css',
 })
-export class Sesiones implements OnInit {
+export class Sesiones implements OnInit, OnDestroy {
   private sesionService = inject(SesionService);
   private compraService = inject(CompraService);
-  private destroyRef = inject(DestroyRef);
 
   readonly esMiercoles = esMiercoles;
 
   sesiones = signal<Sesion[]>([]);
-  fecha = signal(new Date().toLocaleDateString('sv-SE')); // yyyy-MM-dd
+  fecha = signal(fechaHoy());
   cargando = signal(false);
   error = signal('');
   ultimaActualizacion = signal<Date | null>(null);
@@ -55,45 +57,24 @@ export class Sesiones implements OnInit {
     return seleccion;
   });
 
-  /** Peticiones de recarga: true = mostrar barra de carga, false = recarga silenciosa. */
-  private recarga$ = new Subject<boolean>();
+  /** Identificador del setInterval del refresco automático. */
+  private intervalo?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    // Cada 10 s (y cuando se pide) recarga las sesiones y las butacas de la sesión abierta.
-    merge(timer(0, 10000).pipe(map(() => false)), this.recarga$)
-      .pipe(
-        tap((mostrarCarga) => this.cargando.set(mostrarCarga)),
-        switchMap(() => {
-          const abierta = this.sesionAbierta();
-          return forkJoin({
-            lista: this.sesionService.listar(this.fecha()).pipe(catchError(() => of(null))),
-            ocupadas: abierta
-              ? this.sesionService.asientosOcupados(abierta.id).pipe(catchError(() => of(null)))
-              : of(null),
-          });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(({ lista, ocupadas }) => {
-        this.cargando.set(false);
-        if (lista) {
-          this.error.set('');
-          this.sesiones.set([...lista].sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio)));
-          this.ultimaActualizacion.set(new Date());
-          const abierta = this.sesionAbierta();
-          if (abierta) this.sesionAbierta.set(lista.find((s) => s.id === abierta.id) ?? abierta);
-        } else {
-          this.error.set('No se pudieron cargar las sesiones');
-        }
-        if (ocupadas) this.aplicarOcupadas(ocupadas);
-      });
+    this.recargar(true);
+    this.intervalo = setInterval(() => this.recargar(false), REFRESCO_MS);
+  }
+
+  /** Al salir de la pantalla se detiene el refresco. */
+  ngOnDestroy(): void {
+    clearInterval(this.intervalo);
   }
 
   cambiarFecha(valor: string): void {
     if (!valor) return;
     this.fecha.set(valor);
     this.cerrar();
-    this.recarga$.next(true);
+    this.recargar(true);
   }
 
   /** Abre el mapa de butacas de una sesión. */
@@ -103,9 +84,7 @@ export class Sesiones implements OnInit {
     this.ocupadas.set([]);
     this.mensaje.set(null);
     this.recargarOcupadas();
-    setTimeout(() =>
-      document.getElementById('panel-butacas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    );
+    window.scrollTo(0, 0);
   }
 
   cerrar(): void {
@@ -141,7 +120,7 @@ export class Sesiones implements OnInit {
           tipo: 'ok',
           texto: `¡Compra realizada! Código ${compra.codigo} · Butacas ${(compra.butacas ?? []).join(', ')} · ${this.euros(compra.precioTotal)}`,
         });
-        this.recarga$.next(false);
+        this.recargar(false);
       },
       error: (e) => {
         this.comprando.set(false);
@@ -169,6 +148,32 @@ export class Sesiones implements OnInit {
 
   euros(importe: number): string {
     return importe.toFixed(2).replace('.', ',') + ' €';
+  }
+
+  /** Pide las sesiones del día y, si hay una abierta, sus butacas ocupadas. */
+  private recargar(mostrarCarga: boolean): void {
+    const fechaPedida = this.fecha();
+    this.cargando.set(mostrarCarga);
+    this.sesionService.listar(fechaPedida).subscribe({
+      next: (lista) => {
+        if (fechaPedida !== this.fecha()) return; // respuesta de una fecha anterior
+        this.cargando.set(false);
+        this.error.set('');
+        this.sesiones.set(
+          [...lista].sort(
+            (a, b) => new Date(a.fechaHoraInicio).getTime() - new Date(b.fechaHoraInicio).getTime(),
+          ),
+        );
+        this.ultimaActualizacion.set(new Date());
+        const abierta = this.sesionAbierta();
+        if (abierta) this.sesionAbierta.set(lista.find((s) => s.id === abierta.id) ?? abierta);
+      },
+      error: () => {
+        this.cargando.set(false);
+        this.error.set('No se pudieron cargar las sesiones');
+      },
+    });
+    this.recargarOcupadas();
   }
 
   private recargarOcupadas(): void {

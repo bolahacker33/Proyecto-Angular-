@@ -43,7 +43,7 @@ import { AuthService } from '../../services/auth.service';
             <input matInput type="password" formControlName="password" autocomplete="current-password" />
             <mat-error>La contraseña es obligatoria</mat-error>
           </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="cargando()">Entrar</button>
+          <button matButton="filled" type="submit" [disabled]="cargando()">Entrar</button>
         </form>
         <p>¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></p>
       </mat-card-content>

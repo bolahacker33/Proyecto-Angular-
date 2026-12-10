@@ -107,7 +107,7 @@ export class Compras implements OnInit {
     this.servicio.listar(this.pagina(), this.tamanio()).subscribe({
       next: (r) => {
         // Las más recientes primero.
-        this.compras.set([...r.content].sort((a, b) => b.fechaCompra.localeCompare(a.fechaCompra)));
+        this.compras.set([...r.content].sort((a, b) => new Date(b.fechaCompra).getTime() - new Date(a.fechaCompra).getTime()));
         this.total.set(r.total);
         this.cargando.set(false);
       },

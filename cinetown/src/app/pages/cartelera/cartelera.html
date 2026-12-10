@@ -42,8 +42,8 @@
     </mat-select>
   </mat-form-field>
   <div class="acciones">
-    <button mat-flat-button type="submit">Buscar</button>
-    <button mat-stroked-button type="button" (click)="limpiar()">Limpiar</button>
+    <button matButton="filled" type="submit">Buscar</button>
+    <button matButton="outlined" type="button" (click)="limpiar()">Limpiar</button>
   </div>
 </form>
 
@@ -79,7 +79,7 @@
           }
         </div>
         <div class="botones">
-          <a mat-flat-button [routerLink]="['/pelicula', p.id]">Ver sesiones</a>
+          <a matButton="filled" [routerLink]="['/pelicula', p.id]">Ver sesiones</a>
         </div>
       </div>
     </article>

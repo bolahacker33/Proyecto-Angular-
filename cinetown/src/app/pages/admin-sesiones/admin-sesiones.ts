@@ -69,15 +69,14 @@ export class AdminSesiones implements OnInit {
     const ahora = new Date();
     const visibles = this.sesiones()
       .filter((s) => this.verPasadas() || new Date(s.fechaHoraInicio) > ahora)
-      .sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio));
+      .sort((a, b) => new Date(a.fechaHoraInicio).getTime() - new Date(b.fechaHoraInicio).getTime());
 
-    const porDia = visibles.reduce<Record<string, Sesion[]>>((acc, s) => {
+    const porDia = visibles.reduce((mapa, s) => {
       const dia = s.fechaHoraInicio.slice(0, 10);
-      (acc[dia] ??= []).push(s);
-      return acc;
-    }, {});
+      return mapa.set(dia, [...(mapa.get(dia) ?? []), s]);
+    }, new Map<string, Sesion[]>());
 
-    return Object.entries(porDia).map(([fecha, sesiones]) => ({ fecha, sesiones }));
+    return [...porDia].map(([fecha, sesiones]) => ({ fecha, sesiones }));
   });
 
   ngOnInit(): void {

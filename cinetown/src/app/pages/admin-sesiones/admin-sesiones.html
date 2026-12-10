@@ -42,7 +42,7 @@
       <mat-error>El precio tiene que estar entre 1 y 30 €</mat-error>
     </mat-form-field>
 
-    <button mat-flat-button type="submit" [disabled]="form.invalid || guardando()">
+    <button matButton="filled" type="submit" [disabled]="form.invalid || guardando()">
       {{ guardando() ? 'Guardando…' : 'Programar sesión' }}
     </button>
   </form>
@@ -89,7 +89,7 @@
             <td>{{ s.asientosLibres }} / {{ s.capacidad }}</td>
             <td>
               @if (s.asientosLibres === s.capacidad) {
-                <button mat-stroked-button type="button" class="borrar" (click)="borrar(s)">Borrar</button>
+                <button matButton="outlined" type="button" class="borrar" (click)="borrar(s)">Borrar</button>
               }
             </td>
           </tr>

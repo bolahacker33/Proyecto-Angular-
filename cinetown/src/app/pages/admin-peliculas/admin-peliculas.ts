@@ -33,7 +33,7 @@ interface Aviso {
         <h1>Películas</h1>
         <p>Da de alta, edita y gestiona la cartelera</p>
       </div>
-      <button mat-flat-button (click)="nueva()">+ Nueva película</button>
+      <button matButton="filled" (click)="nueva()">+ Nueva película</button>
     </header>
 
     @if (aviso(); as a) {
@@ -83,8 +83,8 @@ interface Aviso {
             <textarea matInput rows="3" formControlName="sinopsis"></textarea>
           </mat-form-field>
           <div class="botones ancho">
-            <button mat-flat-button type="submit" [disabled]="guardando()">Guardar</button>
-            <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+            <button matButton="filled" type="submit" [disabled]="guardando()">Guardar</button>
+            <button matButton="outlined" type="button" (click)="cancelar()">Cancelar</button>
           </div>
         </form>
       </mat-card>
@@ -124,8 +124,8 @@ interface Aviso {
                 </span>
               </td>
               <td class="acciones">
-                <button mat-stroked-button (click)="editar(p)">Editar</button>
-                <button mat-stroked-button (click)="alternarCartelera(p)">
+                <button matButton="outlined" (click)="editar(p)">Editar</button>
+                <button matButton="outlined" (click)="alternarCartelera(p)">
                   {{ p.cartelera ? 'Quitar' : 'Poner' }}
                 </button>
               </td>

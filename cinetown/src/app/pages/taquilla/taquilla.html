@@ -66,7 +66,7 @@
           <p class="total">Total: {{ euros(butacasElegidas().length > 0 ? sel.total() : 0) }}</p>
         }
         <button
-          mat-flat-button
+          matButton="filled"
           type="button"
           class="cobrar"
           (click)="vender()"
@@ -97,7 +97,7 @@
       <mat-label>Código de la compra</mat-label>
       <input matInput [value]="codigoBuscado()" (input)="codigoBuscado.set($any($event.target).value)" (keyup.enter)="buscar()" />
     </mat-form-field>
-    <button mat-flat-button type="button" (click)="buscar()" [disabled]="buscando() || !codigoBuscado().trim()">Buscar</button>
+    <button matButton="filled" type="button" (click)="buscar()" [disabled]="buscando() || !codigoBuscado().trim()">Buscar</button>
   </div>
   @if (buscando()) {
     <mat-progress-bar mode="indeterminate" />
@@ -114,7 +114,7 @@
         <p>Butacas: {{ c.butacas!.join(', ') }}</p>
       }
       @if (sePuedeCancelar(c)) {
-        <button mat-stroked-button type="button" (click)="cancelar(c)">Cancelar compra</button>
+        <button matButton="outlined" type="button" (click)="cancelar(c)">Cancelar compra</button>
       }
     </div>
   }

@@ -10,7 +10,7 @@ import { SeleccionEntradas } from '../../models/seleccion-entradas';
 import { Sesion } from '../../models/sesion';
 import { CompraService } from '../../services/compra.service';
 import { SesionService } from '../../services/sesion.service';
-import { formatearFecha, puedeCancelar } from '../../utils/formato';
+import { formatearFecha, puedeCancelar, fechaHoy } from '../../utils/formato';
 import { esMiercoles } from '../../utils/precios';
 
 /** Clave de sessionStorage donde se guardan las ventas del turno. */
@@ -34,7 +34,7 @@ export class VentaTaquilla implements OnInit {
   esMiercoles = esMiercoles;
 
   // Venta
-  fecha = signal(new Date().toLocaleDateString('sv-SE'));
+  fecha = signal(fechaHoy());
   sesiones = signal<Sesion[]>([]);
   sesionElegida = signal<Sesion | null>(null);
   ocupadas = signal<string[]>([]);
@@ -63,7 +63,7 @@ export class VentaTaquilla implements OnInit {
     const ahora = new Date();
     return this.sesiones()
       .filter((s) => new Date(s.fechaHoraInicio) > ahora)
-      .sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio));
+      .sort((a, b) => new Date(a.fechaHoraInicio).getTime() - new Date(b.fechaHoraInicio).getTime());
   });
 
   /** Objeto de dominio con las butacas, el precio y el total de la venta actual. */

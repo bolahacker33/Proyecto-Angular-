@@ -15,3 +15,14 @@ export function puedeCancelar(fechaHoraInicio: string, parkingUsado: boolean): b
   const limite = new Date(fechaHoraInicio).getTime() - 60 * 60 * 1000;
   return !parkingUsado && Date.now() < limite;
 }
+
+/**
+ * Fecha de hoy en formato ISO (AAAA-MM-DD), el que usan la API y los input type="date".
+ * @returns {string} Por ejemplo "2026-12-10".
+ */
+export function fechaHoy(): string {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}

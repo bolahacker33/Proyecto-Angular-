@@ -47,7 +47,7 @@ import { AuthService } from '../../services/auth.service';
             <input matInput type="password" formControlName="password" autocomplete="new-password" />
             <mat-error>La contraseña debe tener al menos 4 caracteres</mat-error>
           </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="cargando()">Registrarme</button>
+          <button matButton="filled" type="submit" [disabled]="cargando()">Registrarme</button>
         </form>
         <p>¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
       </mat-card-content>

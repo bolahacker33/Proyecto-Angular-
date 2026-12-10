@@ -30,7 +30,7 @@
         <h2>{{ s.pelicula }}</h2>
         <p>{{ s.fechaHoraInicio | date: 'dd/MM/yyyy HH:mm' }} · Sala {{ s.sala }} · {{ s.asientosLibres }} butacas libres</p>
       </div>
-      <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+      <button matButton="outlined" type="button" (click)="cerrar()">Cerrar</button>
     </div>
 
     <div class="panel-cuerpo">
@@ -61,7 +61,7 @@
           </div>
         }
         <button
-          mat-flat-button
+          matButton="filled"
           class="comprar"
           type="button"
           [disabled]="comprando() || butacasElegidas().length === 0"
@@ -96,7 +96,7 @@
         @if (haEmpezado(s)) {
           <span class="estado-sesion">Ya empezada</span>
         } @else if (s.asientosLibres > 0) {
-          <button mat-flat-button type="button" (click)="abrir(s)">Elegir butacas</button>
+          <button matButton="filled" type="button" (click)="abrir(s)">Elegir butacas</button>
         }
       </div>
     </article>

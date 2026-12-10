@@ -30,7 +30,7 @@ import { Compra } from '../../models/compra';
             }
             @if (!esCancelada(c)) {
               <button
-                mat-stroked-button
+                matButton="outlined"
                 class="boton-cancelar"
                 [disabled]="cancelando() === c.codigo"
                 (click)="cancelar.emit(c.codigo)"

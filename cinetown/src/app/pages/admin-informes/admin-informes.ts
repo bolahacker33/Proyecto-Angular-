@@ -8,7 +8,7 @@ import { Ocupacion, Recaudacion } from '../../models/informes';
 import { Pelicula } from '../../models/pelicula';
 import { InformeService } from '../../services/informe.service';
 import { PeliculaService } from '../../services/pelicula.service';
-import { formatearFecha } from '../../utils/formato';
+import { formatearFecha, fechaHoy } from '../../utils/formato';
 
 @Component({
   selector: 'app-admin-informes',
@@ -23,7 +23,7 @@ import { formatearFecha } from '../../utils/formato';
       <h2>Ocupación por día</h2>
       <div class="filtros">
         <input type="date" [value]="fecha()" (change)="fecha.set($any($event.target).value)" />
-        <button mat-flat-button (click)="cargarOcupacion()">Consultar</button>
+        <button matButton="filled" (click)="cargarOcupacion()">Consultar</button>
       </div>
       @if (cargandoOcupacion()) {
         <mat-progress-bar mode="indeterminate" />
@@ -118,7 +118,7 @@ export class AdminInformes implements OnInit {
 
   formatearFecha = formatearFecha;
 
-  fecha = signal(new Date().toLocaleDateString('sv-SE'));
+  fecha = signal(fechaHoy());
   ocupacion = signal<Ocupacion[]>([]);
   cargandoOcupacion = signal(false);
   errorOcupacion = signal('');

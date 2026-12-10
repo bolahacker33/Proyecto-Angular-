@@ -14,7 +14,7 @@ import { precioEntrada } from '../../utils/precios';
   selector: 'app-detalle-pelicula',
   imports: [RouterLink, MatCardModule, MatButtonModule, MatProgressBarModule],
   template: `
-    <a mat-button routerLink="/cartelera">← Volver a la cartelera</a>
+    <a matButton routerLink="/cartelera">← Volver a la cartelera</a>
 
     @if (cargando()) {
       <mat-progress-bar mode="indeterminate" />
@@ -51,7 +51,7 @@ import { precioEntrada } from '../../utils/precios';
             <p class="vacio">No hay sesiones programadas.</p>
           }
         }
-        <a mat-flat-button routerLink="/sesiones">Comprar entradas</a>
+        <a matButton="filled" routerLink="/sesiones">Comprar entradas</a>
       </mat-card>
     }
   `,
@@ -68,7 +68,7 @@ import { precioEntrada } from '../../utils/precios';
     .sesion span { color: #666b8a; font-size: 13px; }
     .precio { font-weight: 700; color: #14162b !important; font-size: 16px !important; }
     .vacio { color: #666b8a; }
-    a[mat-flat-button] { margin-top: 12px; }
+    a[matButton="filled"] { margin-top: 12px; }
   `,
 })
 export class DetallePelicula implements OnInit {
@@ -115,7 +115,7 @@ export class DetallePelicula implements OnInit {
         this.sesiones.set(
           lista
             .filter((s) => new Date(s.fechaHoraInicio) > ahora)
-            .sort((a, b) => a.fechaHoraInicio.localeCompare(b.fechaHoraInicio)),
+            .sort((a, b) => new Date(a.fechaHoraInicio).getTime() - new Date(b.fechaHoraInicio).getTime()),
         );
         this.cargando.set(false);
       },
